@@ -707,18 +707,19 @@ function Add-SelectableGridViewColumn {
                 $collectionToUpdate = @($actualListView.Items)
             }
 
-            if ($collectionToUpdate.Count -gt 0) {
-                foreach ($item in $collectionToUpdate) {
-                    $selectablePropertyName = $tagData.SelectablePropertyName
-                    if (-not [string]::IsNullOrWhiteSpace($selectablePropertyName) -and $null -ne $item.PSObject.Properties[$selectablePropertyName] -and -not [bool]$item.$selectablePropertyName) {
-                        $item.$($localPropertyName) = $false
-                        continue
+                if ($collectionToUpdate.Count -gt 0) {
+                    foreach ($item in $collectionToUpdate) {
+                        $selectablePropertyName = $tagData.SelectablePropertyName
+                        if (-not [string]::IsNullOrWhiteSpace($selectablePropertyName) -and $null -ne $item.PSObject.Properties[$selectablePropertyName] -and -not [bool]$item.$selectablePropertyName) {
+                            $item.$($localPropertyName) = $false
+                            continue
+                        }
+                        $item.$($localPropertyName) = $true
                     }
-                    $item.$($localPropertyName) = $true
+                    $actualListView.Items.Refresh()
+                    Sync-DriverLibrarySelectionFromList -ListView $actualListView
                 }
-                $actualListView.Items.Refresh()
-            }
-        })
+            })
 
     $headerCheckBox.Add_Unchecked({
             param($senderCheckBoxLocal, $eventArgsUncheckedLocal)
@@ -747,6 +748,7 @@ function Add-SelectableGridViewColumn {
                 if ($collectionToUpdate.Count -gt 0) {
                     foreach ($item in $collectionToUpdate) { $item.$($localPropertyName) = $false }
                     $actualListView.Items.Refresh()
+                    Sync-DriverLibrarySelectionFromList -ListView $actualListView
                 }
             }
         })
@@ -826,6 +828,7 @@ function Add-SelectableGridViewColumn {
             else {
                 WriteLog "Add-SelectableGridViewColumn: Error - Could not retrieve header checkbox from state with key '$headerCheckboxKeyFromTag'."
             }
+            Sync-DriverLibrarySelectionFromList -ListView $targetListView -State $localState
         })
 
     $borderFactory.AppendChild($checkBoxFactory)
@@ -1147,6 +1150,32 @@ function Invoke-ListViewItemToggle {
             $listViewItem.Focus()
         }
     }
+    Sync-DriverLibrarySelectionFromList -ListView $ListView -State $State
+}
+
+function Sync-DriverLibrarySelectionFromList {
+    param(
+        [System.Windows.Controls.ListView]$ListView,
+        [psobject]$State
+    )
+
+    if ($null -eq $ListView -or $ListView.Name -ne 'lstDriverModels') {
+        return
+    }
+    if (-not (Get-Command -Name Sync-DriverLibrarySelection -ErrorAction SilentlyContinue)) {
+        return
+    }
+    if ($null -eq $State) {
+        $selectionWindow = [System.Windows.Window]::GetWindow($ListView)
+        if ($null -eq $selectionWindow) {
+            return
+        }
+        $State = $selectionWindow.Tag
+    }
+    if ($null -eq $State) {
+        return
+    }
+    Sync-DriverLibrarySelection -State $State
 }
 
 # Function to sort ListView items

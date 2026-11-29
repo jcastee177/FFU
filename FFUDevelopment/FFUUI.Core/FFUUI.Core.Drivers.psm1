@@ -338,6 +338,7 @@ function ConvertTo-StandardizedDriverModel {
         $output | Add-Member -NotePropertyName SystemId -NotePropertyValue $systemId
     }
 
+    Add-DriverModelLibraryInfo -Model $output -Brand $dellBrand
     return $output
 }
 
@@ -366,28 +367,12 @@ function Search-DriverModels {
         return
     }
 
-    WriteLog "Applying filter with text: '$filterText'"
-
-    if ([string]::IsNullOrWhiteSpace($filterText)) {
-        # If filter is empty, remove any existing filter
-        $collectionView.Filter = $null
+    if ($null -ne $filterText -and $null -ne $State.Controls.txtModelFilter -and $State.Controls.txtModelFilter.Text -ne $filterText) {
+        $State.Flags.driverLibrarySuppress = $true
+        $State.Controls.txtModelFilter.Text = $filterText
+        $State.Flags.driverLibrarySuppress = $false
     }
-    else {
-        # Apply a filter predicate. This is the correct WPF way to filter.
-        $collectionView.Filter = {
-            param($item)
-            # $item is the PSCustomObject from the list
-            return $item.Model -like "*$filterText*"
-        }
-    }
-    
-    # The view will automatically refresh. No need to call .Refresh() explicitly for filtering.
-    Request-ListViewColumnAutoResize -ListView $State.Controls.lstDriverModels
-    $filteredCount = 0
-    if ($null -ne $collectionView) {
-        foreach ($item in $collectionView) { $filteredCount++ }
-    }
-    WriteLog "Filter applied. View now contains $filteredCount models."
+    Sync-DriverLibraryView -State $State -RefreshFacets
 }
 
 # Function to save selected driver models to a JSON file
@@ -727,9 +712,13 @@ function Import-DriversJson {
             $State.Data.allDriverModels = $newList
             
             # Update the UI and apply any existing filter
+            foreach ($importedDriverModel in $State.Data.allDriverModels) {
+                Add-DriverModelLibraryInfo -Model $importedDriverModel
+            }
             $State.Controls.lstDriverModels.ItemsSource = $State.Data.allDriverModels
             Request-ListViewColumnAutoResize -ListView $State.Controls.lstDriverModels
             Search-DriverModels -filterText $State.Controls.txtModelFilter.Text -State $State
+            Request-DriverLibraryScan -State $State -Reason 'Import'
 
             $message = "Driver import complete.`nNew models added: $newModelsAdded`nExisting models updated: $existingModelsUpdated"
             Show-FFUDialog -Owner $State.Window -Message $message -Title "Import Successful" -Icon Information | Out-Null
@@ -797,11 +786,16 @@ function Invoke-GetModels {
             }
         }
         $State.Data.allDriverModels = $newList
+        foreach ($listedDriverModel in $State.Data.allDriverModels) {
+            Add-DriverModelLibraryInfo -Model $listedDriverModel
+        }
         
-        # Update the UI ItemsSource to point to the new list and clear the filter
+        # Update the UI ItemsSource to point to the new list and clear the library filters.
+        # Clearing filters does not clear the selection.
         $State.Controls.lstDriverModels.ItemsSource = $State.Data.allDriverModels
         Request-ListViewColumnAutoResize -ListView $State.Controls.lstDriverModels
-        $State.Controls.txtModelFilter.Text = ""
+        Clear-DriverLibraryFilter -State $State
+        Request-DriverLibraryScan -State $State -Reason 'GetModels'
 
         if ($State.Data.allDriverModels.Count -gt 0) {
             $State.Controls.spModelFilterSection.Visibility = 'Visible'
@@ -984,6 +978,7 @@ function Invoke-DownloadSelectedDrivers {
 		if ($State.Window.IsVisible) {
 			Show-FFUDialog -Owner $State.Window -Message $_.Exception.Message -Title 'Driver Download Failed' -Icon Error | Out-Null
 		}
+		Request-DriverLibraryScan -State $State -Reason 'Download' -ForceSelected
 		return
 	}
 	finally {
@@ -993,7 +988,10 @@ function Invoke-DownloadSelectedDrivers {
 		}
 		$State.Data.driverOperationContext = $null
 	}
-	if ($driverOperationContext.Cancelled) { return }
+	if ($driverOperationContext.Cancelled) {
+		Request-DriverLibraryScan -State $State -Reason 'Download' -ForceSelected
+		return
+	}
 
     $overallSuccess = $true
     $successfullyDownloaded = [System.Collections.Generic.List[PSCustomObject]]::new()
@@ -1153,6 +1151,7 @@ function Invoke-DownloadSelectedDrivers {
 
     $State.Controls.pbOverallProgress.Visibility = 'Collapsed'
     $Button.IsEnabled = $true
+    Request-DriverLibraryScan -State $State -Reason 'Download' -ForceSelected
     if ($overallSuccess -and $ignoredDriverFailures.Count -eq 0) {
         $State.Controls.txtStatus.Text = "All selected driver downloads processed."
         Show-FFUDialog -Owner $State.Window -Message "All selected driver downloads processed. Check status column for details." -Title "Download Process Finished" -Icon Information | Out-Null

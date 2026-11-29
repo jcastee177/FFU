@@ -1819,12 +1819,7 @@ function Register-EventHandlers {
             Invoke-GetModels -State $localState -Button $eventSource
         })
 
-    $State.Controls.txtModelFilter.Add_TextChanged({
-            param($sourceObject, $textChangedEventArgs)
-            $window = [System.Windows.Window]::GetWindow($sourceObject)
-            $localState = $window.Tag
-            Search-DriverModels -filterText $localState.Controls.txtModelFilter.Text -State $localState
-        })
+    Register-DriverLibraryHandler -State $State
 
     $State.Controls.btnDownloadSelectedDrivers.Add_Click({
             param($buttonSender, $clickEventArgs)
@@ -1844,6 +1839,7 @@ function Register-EventHandlers {
                 if ($null -ne $headerChk) {
                     Update-SelectAllHeaderCheckBoxState -ListView $localState.Controls.lstDriverModels -HeaderCheckBox $headerChk
                 }
+                Clear-DriverLibraryFilter -State $localState
             }
             
             Clear-ListViewContent -State $localState `

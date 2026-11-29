@@ -50,7 +50,25 @@ Clicking the **Download Drivers** exposes a **Make:** drop down which lists the 
 
 Clicking **Get Models** downloads the list of models from the selected OEM.
 
-The **Model Filter** box allows you to type in a string to filter on the model. The filter should match on any portion of text in the model name.
+The **Model filter** box matches any part of the model name. The list updates shortly after you pause typing, so a long catalog stays responsive while you type. Make, family, generation, downloaded, **Selected only**, and **My library** are combined with that name: a row has to match every filter you set. **Clear filters** resets those choices and leaves the checkmarks in place.
+
+### Driver library
+
+The model list is a driver library. You can come back later, see which models are already on disk, and download only the ones you still need.
+
+The list adds these columns:
+
+* **Family** is the product family. Dell uses the Brand value from Dell's catalog, such as Latitude or OptiPlex. HP, Lenovo, and Surface families are read from the model name. When the family is not known, the column shows **Other**.
+* **Generation** is filled when the name contains an HP G-number (G11), a Lenovo generation (Gen 5), or a Surface edition (7th Edition). Otherwise it shows **Other**. Vendor catalogs do not include a model year, so this list does not show one.
+* **Downloaded** is **Not downloaded**, **Folder**, or **Compressed WIM**. A partial download stays **Not downloaded**. That includes a folder marked incomplete and a folder of 1 MB or less, which is the same rule Download Selected already uses before it tries the model again.
+* **Size** is the space used by that model's folder and WIM file.
+* **Downloaded date** is when that folder or WIM was last written.
+
+**My library**, next to **Get Models**, lists what is already in the Drivers folder without contacting Dell, HP, Lenovo, or Microsoft. Partial downloads are included. The folder is read in the background, so a large driver store does not freeze the window. Sizes are cached under `%LOCALAPPDATA%\FFUBuilder\driver-library-cache.json` and refreshed when a model folder's top-level contents change, when you change the Drivers folder, and after **Download Selected**. Deleting that cache file only makes FFU Builder measure the folders again. It does not delete drivers.
+
+The line under the list shows how many models are selected, how many gigabytes of complete downloads are already on disk, and how many selected models still need to be downloaded.
+
+Saving or importing `Drivers.json` is unchanged. The file does not store family, generation, size, or download state.
 
 The model column lists the model name and the System ID (for Dell and HP) or the Machine Type (for Lenovo) in parenthesis. The SystemID/Machine Type values are required to know exactly which set of drivers to download for your model. There typically is a lot of overlap, and sometimes the drivers for the various SystemID/MachineTypes for the same model might be exactly the same, it's still best to grab the SystemID/MachineType before downloading drivers.
 
