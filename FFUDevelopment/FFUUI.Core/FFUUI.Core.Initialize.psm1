@@ -313,6 +313,7 @@ function Initialize-UIControls {
     $State.Controls.cmbMake = $window.FindName('cmbMake')
     $State.Controls.spMakeSection = $window.FindName('spMakeSection')
     $State.Controls.btnGetModels = $window.FindName('btnGetModels')
+    $State.Controls.spDriverModelActions = $window.FindName('spDriverModelActions')
     $State.Controls.spModelFilterSection = $window.FindName('spModelFilterSection')
     $State.Controls.txtModelFilter = $window.FindName('txtModelFilter')
     $State.Controls.lstDriverModels = $window.FindName('lstDriverModels')
@@ -871,6 +872,7 @@ function Initialize-DynamicUIElements {
 
     # Keep driver model columns sized to the current visible content.
     Enable-ListViewColumnAutoResize -ListView $State.Controls.lstDriverModels -FixedColumnIndexes @(0, 3)
+    Add-DriverLibraryColumn -State $State
 
     # Winget Search ListView setup
     $wingetGridView = New-Object System.Windows.Controls.GridView

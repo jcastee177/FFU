@@ -485,11 +485,13 @@ function Update-DriverDownloadPanelVisibility {
 
     if ($State.Controls.chkDownloadDrivers.IsChecked) {
         $State.Controls.spMakeSection.Visibility = 'Visible'
+        if ($null -ne $State.Controls.spDriverModelActions) { $State.Controls.spDriverModelActions.Visibility = 'Visible' }
         $State.Controls.btnGetModels.Visibility = 'Visible'
         # The other panels are shown/hidden by the Get Models button click handler
     }
     else {
         $State.Controls.spMakeSection.Visibility = 'Collapsed'
+        if ($null -ne $State.Controls.spDriverModelActions) { $State.Controls.spDriverModelActions.Visibility = 'Collapsed' }
         $State.Controls.btnGetModels.Visibility = 'Collapsed'
         $State.Controls.spModelFilterSection.Visibility = 'Collapsed'
         $State.Controls.lstDriverModels.Visibility = 'Collapsed'
@@ -497,6 +499,9 @@ function Update-DriverDownloadPanelVisibility {
         $State.Controls.lstDriverModels.ItemsSource = $null
         $State.Data.allDriverModels.Clear()
         $State.Controls.txtModelFilter.Text = ""
+        if (Get-Command -Name Clear-DriverLibraryFilter -ErrorAction SilentlyContinue) {
+            Clear-DriverLibraryFilter -State $State
+        }
     }
 }
 

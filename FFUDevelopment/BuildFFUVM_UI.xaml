@@ -809,6 +809,8 @@
                                         <RowDefinition Height="Auto"/>
                                         <!-- Driver Models ListView (Indented) -->
                                         <RowDefinition Height="Auto"/>
+                                        <!-- Driver library summary -->
+                                        <RowDefinition Height="Auto"/>
                                         <!-- Driver Action Buttons (Indented) -->
                                         <RowDefinition Height="Auto"/>
                                         <!-- Install Drivers to FFU -->
@@ -887,51 +889,69 @@
                                         <!-- Model TextBox is removed from here, filtering will be done below -->
                                     </StackPanel>
 
-                                    <!-- Row 6: Get Models Button (Indented) -->
-                                    <Button x:Name="btnGetModels" Grid.Row="6" Content="Get Models" Margin="24,0,0,20" HorizontalAlignment="Left" ToolTip="Retrieve available models for the selected Make." Visibility="Collapsed" Padding="12,4"/>
+                                    <!-- Row 6: Get Models and My library -->
+                                    <StackPanel x:Name="spDriverModelActions" Grid.Row="6" Orientation="Horizontal" Margin="24,0,0,20" Visibility="Collapsed">
+                                        <Button x:Name="btnGetModels" Content="Get Models" HorizontalAlignment="Left" ToolTip="Retrieve available models for the selected Make." Padding="12,4"/>
+                                        <CheckBox x:Name="chkDriverLibraryOnly" Content="My library" Margin="16,0,0,0" VerticalAlignment="Center" ToolTip="Show models already stored in the Drivers folder, including partial downloads. This does not contact Dell, HP, Lenovo, or Microsoft."/>
+                                    </StackPanel>
 
                                     <!-- Row 7: Model Filter Section (Indented) -->
-                                    <StackPanel x:Name="spModelFilterSection" Grid.Row="7" Visibility="Collapsed" Margin="24,0,0,20">
-                                        <TextBlock Text="Model Filter" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <!-- Removed Search button column -->
-                                            </Grid.ColumnDefinitions>
-                                            <TextBox x:Name="txtModelFilter" Grid.Row="1" Margin="0" VerticalContentAlignment="Center" Tag="Type to filter models by name" ToolTip="Type to filter driver models by name"/>
-                                            <!-- Search button removed, filtering is real-time -->
-                                        </Grid>
+                                    <StackPanel x:Name="spModelFilterSection" Grid.Row="7" Visibility="Collapsed" Margin="24,0,0,12">
+                                        <TextBlock Text="Model filter" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                        <TextBox x:Name="txtModelFilter" Margin="0,0,0,8" VerticalContentAlignment="Center" Tag="Type to filter models by name" ToolTip="Type to filter driver models by name. The list updates shortly after you pause typing. Name, make, family, generation, downloaded, selected only, and My library are combined."/>
+                                        <WrapPanel Orientation="Horizontal">
+                                            <StackPanel Margin="0,0,12,8">
+                                                <TextBlock Text="Make" Margin="0,0,0,4"/>
+                                                <ComboBox x:Name="cmbLibraryMake" Width="150" ToolTip="Limit the list to one manufacturer. Family choices follow this selection."/>
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,12,8">
+                                                <TextBlock Text="Family" Margin="0,0,0,4"/>
+                                                <ComboBox x:Name="cmbLibraryFamily" Width="180" ToolTip="Product family for the selected make. Unknown families are listed as Other."/>
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,12,8">
+                                                <TextBlock Text="Generation" Margin="0,0,0,4"/>
+                                                <ComboBox x:Name="cmbLibraryGeneration" Width="150" ToolTip="Generation for the selected family, such as G11, Gen 5, or 7th Edition."/>
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,12,8">
+                                                <TextBlock Text="Downloaded" Margin="0,0,0,4"/>
+                                                <ComboBox x:Name="cmbLibraryDownloaded" Width="140" ToolTip="Yes shows a complete folder or compressed WIM. No shows models that still need a download, including partial folders."/>
+                                            </StackPanel>
+                                            <CheckBox x:Name="chkLibrarySelectedOnly" Content="Selected only" VerticalAlignment="Bottom" Margin="0,0,12,12" ToolTip="Show only models that are checked. Clear filters does not remove those checks."/>
+                                            <Button x:Name="btnClearDriverFilters" Content="Clear filters" Padding="12,4" VerticalAlignment="Bottom" Margin="0,0,0,8" ToolTip="Reset every model filter and keep the current selection."/>
+                                        </WrapPanel>
                                     </StackPanel>
 
                                     <!-- Row 8: Driver Models ListView (Indented) -->
-                                    <ListView x:Name="lstDriverModels" Grid.Row="8" Margin="24,0,0,20" Height="300" Visibility="Collapsed" BorderThickness="1" BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                                    <ListView x:Name="lstDriverModels" Grid.Row="8" Margin="24,0,0,8" Height="300" Visibility="Collapsed" BorderThickness="1" BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto">
                                     </ListView>
 
-                                    <!-- Row 9: Driver Action Buttons (Indented) -->
-                                    <StackPanel x:Name="spDriverActionButtons" Grid.Row="9" Orientation="Horizontal" HorizontalAlignment="Left" Margin="24,0,0,20" Visibility="Collapsed">
+                                    <TextBlock x:Name="txtDriverLibrarySummary" Grid.Row="9" Margin="24,0,0,12" TextWrapping="Wrap" ToolTip="Selected models, gigabytes already stored as a complete folder or WIM, and how many selected models still need to be downloaded."/>
+
+                                    <!-- Row 10: Driver Action Buttons (Indented) -->
+                                    <StackPanel x:Name="spDriverActionButtons" Grid.Row="10" Orientation="Horizontal" HorizontalAlignment="Left" Margin="24,0,0,20" Visibility="Collapsed">
                                         <Button x:Name="btnSaveDriversJson" Content="Save Drivers.json" Padding="12,4" Margin="0,0,8,0" ToolTip="Save selected drivers to a JSON file (Not Implemented)"/>
                                         <Button x:Name="btnImportDriversJson" Content="Import Drivers.json" Padding="12,4" Margin="0,0,8,0" ToolTip="Import drivers from a JSON file (Not Implemented)"/>
                                         <Button x:Name="btnDownloadSelectedDrivers" Content="Download Selected" Padding="12,4" Margin="0,0,8,0" ToolTip="Download all selected drivers"/>
                                         <Button x:Name="btnClearDriverList" Content="Clear List" Padding="12,4" ToolTip="Clear all drivers from the list (Not Implemented)"/>
                                     </StackPanel>
 
-                                    <!-- Row 10: Install Drivers to FFU -->
-                                    <StackPanel Grid.Row="10" Margin="0,0,0,8">
+                                    <!-- Row 11: Install Drivers to FFU -->
+                                    <StackPanel Grid.Row="11" Margin="0,0,0,8">
                                         <CheckBox x:Name="chkInstallDrivers" Content="Install Drivers to FFU" Margin="0" VerticalAlignment="Center" ToolTip="Install device drivers from the specified $FFUDevelopmentPath\Drivers folder if set to $true. Download the drivers and put them in the Drivers folder. The script will recurse the drivers folder and add the drivers to the FFU."/>
                                     </StackPanel>
 
-                                    <!-- Row 11: Copy Drivers to USB -->
-                                    <StackPanel Grid.Row="11" Margin="0,0,0,8">
+                                    <!-- Row 12: Copy Drivers to USB -->
+                                    <StackPanel Grid.Row="12" Margin="0,0,0,8">
                                         <CheckBox x:Name="chkCopyDrivers" Content="Copy Drivers to USB drive" Margin="0" VerticalAlignment="Center" ToolTip="When set to $true, will copy the drivers from the $FFUDevelopmentPath\Drivers folder to the Drivers folder on the deploy partition of the USB drive. Default is $false."/>
                                     </StackPanel>
 
-                                    <!-- Row 12: Compress Driver Model Folder to WIM -->
-                                    <StackPanel Grid.Row="12" Margin="0,0,0,8">
+                                    <!-- Row 13: Compress Driver Model Folder to WIM -->
+                                    <StackPanel Grid.Row="13" Margin="0,0,0,8">
                                         <CheckBox x:Name="chkCompressDriversToWIM" Content="Compress Driver Model Folder to WIM" Margin="0" VerticalAlignment="Center" ToolTip="When set to $true, will compress each downloaded driver model folder into a separate WIM file within the Drivers folder. This is useful with Copy Drivers to USB drive."/>
                                     </StackPanel>
 
-                                    <!-- Row 13: PE Driver Options -->
-                                    <StackPanel Grid.Row="13" Margin="0">
+                                    <!-- Row 14: PE Driver Options -->
+                                    <StackPanel Grid.Row="14" Margin="0">
                                         <CheckBox x:Name="chkCopyPEDrivers" Content="Copy PE Drivers" Margin="0,0,0,8" VerticalAlignment="Center" ToolTip="When set to $true, will copy the drivers from the $FFUDevelopmentPath\PEDrivers folder to the WinPE deployment media. Default is $false."/>
                                         <CheckBox x:Name="chkUseDriversAsPEDrivers" Content="Use Drivers Folder as PE Drivers Source" Margin="24,0,0,8" VerticalAlignment="Center" Visibility="Collapsed" ToolTip="When set to $true (and Copy PE Drivers is also checked), bypasses the PE Drivers Folder path and instead scans the Drivers folder to gather only required WinPE drivers. Hidden unless Copy PE Drivers is checked."/>
                                         <CheckBox x:Name="chkAddPEDriversToWinRE" Content="Add PE Drivers to WinRE" Margin="24,0,0,8" VerticalAlignment="Center" Visibility="Collapsed" ToolTip="Add the selected PE drivers to the Windows Recovery Environment image."/>

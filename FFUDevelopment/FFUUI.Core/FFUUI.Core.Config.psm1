@@ -2286,8 +2286,17 @@ function Import-ConfigSupplementalAssets {
                             }
                         }
                     }
+                    foreach ($loadedDriverModel in $State.Data.allDriverModels) {
+                        Add-DriverModelLibraryInfo -Model $loadedDriverModel
+                    }
                     $State.Controls.lstDriverModels.ItemsSource = $State.Data.allDriverModels
                     Request-ListViewColumnAutoResize -ListView $State.Controls.lstDriverModels
+                    if (Get-Command -Name Sync-DriverLibraryView -ErrorAction SilentlyContinue) {
+                        Sync-DriverLibraryView -State $State -RefreshFacets
+                    }
+                    if (Get-Command -Name Request-DriverLibraryScan -ErrorAction SilentlyContinue) {
+                        Request-DriverLibraryScan -State $State -Reason 'Import'
+                    }
                     if (Get-Command -Name Update-SelectAllHeaderCheckBoxState -ErrorAction SilentlyContinue) {
                         $headerChk = $State.Controls.chkSelectAllDriverModels
                         if ($null -ne $headerChk) {

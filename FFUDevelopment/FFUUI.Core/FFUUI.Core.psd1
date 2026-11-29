@@ -69,6 +69,7 @@ RequiredModules = @('..\FFU.Common\FFU.Common.psd1')
 NestedModules = @('FFUUI.Core.Applications.psm1',
                 'FFUUI.Core.Config.psm1',
                 'FFUUI.Core.Drivers.psm1',
+                'FFUUI.Core.Drivers.Library.psm1',
                 'FFUUI.Core.Drivers.Dell.psm1',
                 'FFUUI.Core.Drivers.HP.psm1',
                 'FFUUI.Core.Drivers.Lenovo.psm1',
